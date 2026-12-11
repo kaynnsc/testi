@@ -561,6 +561,78 @@ textarea.field { line-height: 1.5; }
   .folders { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* ---------------- motion ---------------- */
+.rev { transition: transform .22s ease, box-shadow .22s ease; }
+.folder { transition: transform .15s ease; }
+.btn, .fbtn, .vote, .nav button, .chip, .tok, .iconbtn { transition: transform .12s ease, background .15s ease, color .15s ease, opacity .15s ease; }
+.fab { transition: transform .3s cubic-bezier(.2, .9, .3, 1.2), opacity .2s ease; }
+.fab.hide { transform: translateY(160%); opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  /* page switch */
+  .pg { animation: gc-page .32s ease-out backwards; }
+  @keyframes gc-page { from { opacity: 0; transform: translateY(10px); } }
+
+  /* rating note drops in, bars fill up */
+  .hero { animation: gc-drop .6s cubic-bezier(.2, .9, .3, 1.15) backwards; }
+  @keyframes gc-drop { from { opacity: 0; transform: translateY(-24px) rotate(-5deg); } }
+  .hero .tape { animation: gc-tape .35s ease-out .45s backwards; }
+  @keyframes gc-tape { from { opacity: 0; transform: translateX(-50%) rotate(2deg) scaleX(.4); } }
+  .bar i { transform-origin: left center; animation: gc-grow .7s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .bars .r:nth-child(1) .bar i { animation-delay: .30s; }
+  .bars .r:nth-child(2) .bar i { animation-delay: .36s; }
+  .bars .r:nth-child(3) .bar i { animation-delay: .42s; }
+  .bars .r:nth-child(4) .bar i { animation-delay: .48s; }
+  .bars .r:nth-child(5) .bar i { animation-delay: .54s; }
+  @keyframes gc-grow { from { transform: scaleX(0); } }
+
+  /* sticky notes get stuck on, one after another */
+  .rev:not(.full) { animation: gc-note .45s cubic-bezier(.2, .9, .3, 1.2) backwards; animation-delay: calc(var(--i, 0) * 45ms); }
+  @keyframes gc-note { from { opacity: 0; transform: translateY(-16px) rotate(calc(var(--rot, 0deg) * 4)) scale(.94); } }
+  .rev.full { animation: gc-pop .3s cubic-bezier(.2, .9, .3, 1.15) backwards; }
+  @keyframes gc-pop { from { opacity: 0; transform: scale(.92); } }
+
+  /* folders rise in; tapping one makes the proofs peek out */
+  .folders .fwrap { animation: gc-rise .4s ease-out backwards; }
+  .folders .fwrap:nth-child(2) { animation-delay: .05s; } .folders .fwrap:nth-child(3) { animation-delay: .10s; }
+  .folders .fwrap:nth-child(4) { animation-delay: .15s; } .folders .fwrap:nth-child(5) { animation-delay: .20s; }
+  .folders .fwrap:nth-child(6) { animation-delay: .25s; } .folders .fwrap:nth-child(n+7) { animation-delay: .30s; }
+  @keyframes gc-rise { from { opacity: 0; transform: translateY(12px); } }
+  .folder:active { transform: scale(.97); }
+  .folder:active .pic.a { transform: rotate(-9deg) translateY(-6px); }
+  .folder:active .pic.b { transform: translateY(-8px); }
+  .folder:active .pic.c { transform: rotate(9deg) translateY(-6px); }
+
+  /* proofs inside a folder */
+  .grid .tile { animation: gc-rise .35s ease-out backwards; }
+  .grid .tile:nth-child(2) { animation-delay: .04s; } .grid .tile:nth-child(3) { animation-delay: .08s; }
+  .grid .tile:nth-child(4) { animation-delay: .12s; } .grid .tile:nth-child(5) { animation-delay: .16s; }
+  .grid .tile:nth-child(6) { animation-delay: .20s; } .grid .tile:nth-child(n+7) { animation-delay: .24s; }
+
+  /* small feedback */
+  .vote.on svg { animation: gc-thumb .4s cubic-bezier(.2, .9, .3, 1.4); }
+  @keyframes gc-thumb { 40% { transform: scale(1.45) rotate(-12deg); } }
+  .nav button.on svg { animation: gc-bounce .4s cubic-bezier(.2, .9, .3, 1.4); }
+  @keyframes gc-bounce { 40% { transform: translateY(-4px) scale(1.12); } }
+  .stars.live button span { animation: gc-star .3s cubic-bezier(.2, .9, .3, 1.5); transform-origin: center; }
+  @keyframes gc-star { from { transform: scale(.4); } }
+  .topbar .iconbtn svg { animation: gc-spin-in .4s ease-out; }
+  @keyframes gc-spin-in { from { transform: rotate(-90deg) scale(.5); opacity: 0; } }
+  .fab { animation: gc-fab .35s cubic-bezier(.2, .9, .3, 1.3) .2s backwards; }
+  @keyframes gc-fab { from { opacity: 0; transform: scale(.6) translateY(10px); } }
+  .fchip { animation: gc-pop .25s ease-out; }
+  .toast { animation: gc-toast .3s cubic-bezier(.2, .9, .3, 1.2); }
+  @keyframes gc-toast { from { opacity: 0; transform: translate(-50%, 14px) scale(.96); } }
+  .btn:not(:disabled):active, .fbtn:active, .chip:active, .tok:active, .nav button:active, .iconbtn:active { transform: scale(.94); }
+  .fab:not(.hide):active { transform: scale(.95); }
+  .rev.click:active { transform: rotate(var(--rot, 0deg)) scale(.97); }
+
+  /* sheets: springier slide */
+  .sheet, .detail { animation: gc-up .34s cubic-bezier(.2, .9, .3, 1.08); }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .rev:not(.full):hover { transform: rotate(0deg) translateY(-4px); box-shadow: 0 2px 2px rgba(0,0,0,.06), 0 14px 22px -10px rgba(0,0,0,.3); }
+}
 `;
 
 // ---------------- APP ----------------
@@ -600,6 +672,19 @@ export default function App() {
   const [editCat, setEditCat] = useState(null); // null | {} (new) | category
   const editingRef = useRef(false);
   const toastTimer = useRef(null);
+  const [fabHidden, setFabHidden] = useState(false);
+
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - last) < 8) return;
+      setFabHidden(y > last && y > 160);
+      last = y;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   useEffect(() => {
     try { localStorage.setItem(THEME_KEY, dark ? "dark" : "light"); } catch (e) {}
@@ -946,7 +1031,7 @@ export default function App() {
       <div className="dock">
         <div className="dock-in">
           {page === "home" && (
-            <button className="fab" onClick={() => setShowWriteReview({})} title={L.write}>
+            <button className={`fab${fabHidden ? " hide" : ""}`} onClick={() => setShowWriteReview({})} title={L.write}>
               <PenLine size={17} /><span>{L.write}</span>
             </button>
           )}
@@ -1161,9 +1246,10 @@ function HomePage({ L, reviews, settings, isAdmin, myReviewIds, myReactions, onE
   const showRecent = () => { setView("recent"); setFYear(""); setFMonth(""); setFDay(""); };
   const clearFilters = () => { setView("all"); setFYear(""); setFMonth(""); setFDay(""); };
 
-  const renderCard = (r) => (
+  const renderCard = (r, i) => (
     <ReviewCard
       key={r.id}
+      index={i}
       L={L}
       review={r}
       settings={settings}
@@ -1177,13 +1263,13 @@ function HomePage({ L, reviews, settings, isAdmin, myReviewIds, myReactions, onE
   );
 
   return (
-    <div>
+    <div className="pg">
       {/* rating summary: a light-blue sticky note */}
       <section className="hero">
         <span className="tape" />
         <p className="kick">{L.signTop} GinzaCo</p>
         <div className="score">
-          <span className="n">{stats.avg.toFixed(1)}</span>
+          <span className="n"><CountUp value={stats.avg} /></span>
           <span className="of">/5</span>
           <StarRow value={stats.avg} size={20} L={L} />
         </div>
@@ -1292,6 +1378,28 @@ function HomePage({ L, reviews, settings, isAdmin, myReviewIds, myReactions, onE
   );
 }
 
+// The big score counts up to its value (and eases to a new value when a review comes in).
+function CountUp({ value, decimals = 1, ms = 800 }) {
+  const [shown, setShown] = useState(0);
+  const cur = useRef(0);
+  useEffect(() => {
+    const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) { cur.current = value; setShown(value); return; }
+    const from = cur.current, start = performance.now();
+    let raf;
+    const tick = (t) => {
+      const k = Math.min(1, (t - start) / ms);
+      const v = from + (value - from) * (1 - Math.pow(1 - k, 3));
+      cur.current = v;
+      setShown(v);
+      if (k < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [value, ms]);
+  return <>{shown.toFixed(decimals)}</>;
+}
+
 // ---------------- PROOFS ----------------
 
 // A folder with up to 3 of its newest images peeking out of the top.
@@ -1340,7 +1448,7 @@ function ProofsPage({ L, isAdmin, cats, proofs, thumbs, ensureThumbs, fmt, onOpe
   };
 
   return (
-    <div>
+    <div className="pg">
       <div className="sh pagehd">
         <div><h2>{L.allProofs}</h2><p>{L.allProofsP}</p></div>
       </div>
@@ -1662,12 +1770,12 @@ function NoteHead({ L, review }) {
   );
 }
 
-function ReviewCard({ L, review, settings, canManage, myReaction, onEdit, onDelete, onReact, onOpen, expanded }) {
+function ReviewCard({ L, review, settings, canManage, myReaction, onEdit, onDelete, onReact, onOpen, expanded, index = 0 }) {
   const [clamped, setClamped] = useState(false);
   const clickable = !expanded && clamped;
 
   return (
-    <div className={`rev${expanded ? " full" : ""}${clickable ? " click" : ""}`} style={noteStyle(review.id, expanded)} onClick={clickable ? onOpen : undefined}>
+    <div className={`rev${expanded ? " full" : ""}${clickable ? " click" : ""}`} style={{ ...noteStyle(review.id, expanded), "--i": Math.min(index, 10) }} onClick={clickable ? onOpen : undefined}>
       <span className="tape" />
       <NoteHead L={L} review={review} />
       <StarRow value={review.rating} size={expanded ? 16 : 13} L={L} />
@@ -1740,7 +1848,7 @@ function StarRow({ value, size = 16, interactive, onChange, L }) {
   const starSize = interactive ? size + 8 : size;
   const shown = Math.min(5, Math.max(0, Math.round((Number(value) || 0) * 4) / 4));
   return (
-    <div className="stars">
+    <div className={`stars${interactive ? " live" : ""}`}>
       {[1, 2, 3, 4, 5].map((n) => {
         const frac = Math.min(1, Math.max(0, shown - (n - 1)));
         // the star glyph spans roughly x=2..22 of its 24-wide box, so map the fraction onto that
@@ -1836,7 +1944,7 @@ function Profile({ L, reviews, settings, isAdmin, myReviewIds, onEdit, onDelete,
   const myReviews = reviews.filter((r) => myReviewIds.includes(r.id));
 
   return (
-    <div>
+    <div className="pg">
       <div className="prof">
         <div className="avatar"><User size={22} /></div>
         <div>
@@ -1858,8 +1966,8 @@ function Profile({ L, reviews, settings, isAdmin, myReviewIds, onEdit, onDelete,
         <div className="empty">{L.noMine}<button className="btn pri" onClick={onWrite}><PenLine size={15} /> {L.write}</button></div>
       ) : (
         <div className="revs">
-          {myReviews.map((r) => (
-            <MyReviewRow key={r.id} L={L} r={r} onEdit={() => onEdit(r)} onDelete={() => onDelete(r.id)} onOpen={() => onOpen(r.id)} />
+          {myReviews.map((r, i) => (
+            <MyReviewRow key={r.id} index={i} L={L} r={r} onEdit={() => onEdit(r)} onDelete={() => onDelete(r.id)} onOpen={() => onOpen(r.id)} />
           ))}
         </div>
       )}
@@ -1867,10 +1975,10 @@ function Profile({ L, reviews, settings, isAdmin, myReviewIds, onEdit, onDelete,
   );
 }
 
-function MyReviewRow({ L, r, onEdit, onDelete, onOpen }) {
+function MyReviewRow({ L, r, onEdit, onDelete, onOpen, index = 0 }) {
   const [clamped, setClamped] = useState(false);
   return (
-    <div className={`rev${clamped ? " click" : ""}`} style={noteStyle(r.id)} onClick={clamped ? onOpen : undefined}>
+    <div className={`rev${clamped ? " click" : ""}`} style={{ ...noteStyle(r.id), "--i": Math.min(index, 10) }} onClick={clamped ? onOpen : undefined}>
       <span className="tape" />
       <NoteHead L={L} review={r} />
       <StarRow value={r.rating} size={13} L={L} />
