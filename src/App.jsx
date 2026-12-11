@@ -165,7 +165,7 @@ function formatDate(iso, locale) {
 const STR = {
   id: {
     locale: "id-ID",
-    title: "Testimoni GinzaCo", tagline: "Testimoni", signTop: "apa kata mereka tentang", outOf: "dari 5",
+    title: "Testimoni GinzaCo", tagline: "Testimoni", signTop: "Apa kata mereka tentang", outOf: "dari 5",
     fiveLine: (n, t) => `${n} dari ${t} pembeli kasih bintang 5`, lastN: (n) => `${n} hari terakhir`,
     reviewsTotal: () => "ulasan total",
     home: "Beranda", proofs: "Bukti", profile: "Profil", admin: "Admin", write: "Tulis ulasan",
@@ -173,7 +173,7 @@ const STR = {
     connErr: "Tidak bisa terhubung ke Firebase. Cek .env / environment variables Cloudflare dan Firestore rules.",
     proofsErr: "Bukti tidak bisa dimuat. Cek Firestore rules untuk koleksi \"testi\".",
     // home
-    proofsH: "Bukti transaksi", proofsP: "Pilih kategori untuk lihat semua bukti.", seeAll: "Lihat semua",
+    proofsH: "Bukti transaksi", proofsP: "Pilih kategori untuk lihat semua bukti transaksi.", seeAll: "Lihat semua",
     reviewsH: "Semua ulasan",
     noReviews: "Belum ada ulasan — jadilah yang pertama menulis.",
     noRecent: (n) => `Tidak ada ulasan dalam ${n} hari terakhir.`,
